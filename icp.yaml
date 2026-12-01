@@ -24,5 +24,6 @@ canisters:
           # Install the dependencies
           # Eventually you might want to use `npm ci` to lock your dependencies
           - npm install --prefix frontend
-          - npm run build --prefix frontend
+          # Without ESLint: its plugins need Node 22, and ICP Ninja builds with Node 20
+          - npm run build:deploy --prefix frontend
         dir: frontend/dist

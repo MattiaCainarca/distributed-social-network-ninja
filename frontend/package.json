@@ -8,6 +8,7 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "build": "tsc -b && eslint . --max-warnings 0 && vite build",
+    "build:deploy": "tsc -b && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
