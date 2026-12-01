@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://github.com/dfinity/icp-cli/raw/refs/tags/v1.3.0/docs/schemas/icp-yaml-schema.json
+
+# The canisters are defined here, and not in backend/canister.yaml and frontend/canister.yaml,
+# because ICP Ninja only finds their names in this file. Commands run in the project root.
+canisters:
+  - name: backend
+    recipe:
+      type: "@dfinity/rust@v3.4.0"
+      configuration:
+        shrink: true
+        # optional
+        candid: backend/backend.did
+        metadata:
+          - name: "crate:version"
+            value: 1.0.0
+
+  - name: frontend
+    recipe:
+      # https://github.com/dfinity/icp-cli-recipes/blob/main/recipes/static-site/README.md
+      # IMPORTANT: This recipe requires icp-cli >= 0.2.7
+      type: "@dfinity/static-site@v0.3.3"
+      configuration:
+        build:
+          # Install the dependencies
+          # Eventually you might want to use `npm ci` to lock your dependencies
+          - npm install --prefix frontend
+          - npm run build --prefix frontend
+        dir: frontend/dist

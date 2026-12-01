@@ -1,0 +1,81 @@
+type User = record { username : text; avatar_url : opt text };
+type Comment = record {
+  id : nat64;
+  author : User;
+  "text" : text;
+  likes : nat64;
+  // Whether the caller likes this comment.
+  liked_by_me : bool;
+  // Nanoseconds since the Unix epoch.
+  created_at : nat64;
+};
+// Where one of a post's images comes from: an external URL, or uploaded
+// with the post and fetched with get_image(post id, its position from 0).
+type PostImage = variant { Url : text; Stored };
+// One image of a new post. Upload: JPEG, PNG or WebP, at most 1 MB each,
+// at most 1.8 MB for all the uploads of a post.
+type ImageInput = variant { Url : text; Upload : blob };
+type Post = record {
+  id : nat64;
+  author : User;
+  // Zero to 5 images, in the order they are shown.
+  images : vec PostImage;
+  caption : text;
+  likes : nat64;
+  // Whether the caller likes this post.
+  liked_by_me : bool;
+  comment_count : nat64;
+  // The latest 3 comments, oldest first: get_comments returns all of them.
+  comments : vec Comment;
+  // Nanoseconds since the Unix epoch.
+  created_at : nat64;
+};
+type CreatePostInput = record { images : vec ImageInput; caption : text };
+type Profile = record {
+  username : text;
+  avatar_url : opt text;
+  post_count : nat64;
+  followers : nat64;
+  following : nat64;
+  followed_by_me : bool;
+};
+type FollowInfo = record {
+  followers : nat64;
+  following : nat64;
+  // Whether the caller follows this user.
+  followed_by_me : bool;
+};
+
+service : {
+  add_comment : (nat64, text) -> (variant { Ok : Comment; Err : text });
+  create_post : (CreatePostInput) -> (variant { Ok : Post; Err : text });
+  create_user : (text) -> (variant { Ok : User; Err : text });
+  delete_comment : (nat64, nat64) -> (variant { Ok; Err : text });
+  delete_post : (nat64) -> (variant { Ok; Err : text });
+  get_comments : (nat64) -> (vec Comment) query;
+  get_avatar : (text) -> (opt blob) query;
+  get_follow_info : (text) -> (opt FollowInfo) query;
+  get_followers : (text, opt text, nat32) -> (opt vec User) query;
+  get_following : (text, opt text, nat32) -> (opt vec User) query;
+  // Who liked a comment / a post (at most 500 users).
+  get_comment_likers : (nat64, nat64) -> (vec User) query;
+  get_image : (nat64, nat8) -> (opt blob) query;
+  get_post_likers : (nat64) -> (vec User) query;
+  // Home feeds, at most 20 posts per page. Following and New: newest first, `cursor` is
+  // the id of the last post loaded. Hot: last 7 days by hot score, paged by `offset`.
+  get_following_feed : (opt nat64, nat32) -> (vec Post) query;
+  get_new_feed : (opt nat64, nat32) -> (vec Post) query;
+  get_hot_feed : (nat32, nat32) -> (vec Post) query;
+  get_profile : (text) -> (opt Profile) query;
+  get_user_posts : (text, opt nat64, nat32) -> (vec Post) query;
+  get_my_user : () -> (opt User) query;
+  search_users : (text, nat32) -> (vec User) query;
+  like_comment : (nat64, nat64) -> (variant { Ok; Err : text });
+  like_post : (nat64) -> (variant { Ok; Err : text });
+  set_avatar : (ImageInput) -> (variant { Ok : User; Err : text });
+  follow : (text) -> (variant { Ok; Err : text });
+  unfollow : (text) -> (variant { Ok; Err : text });
+  unlike_comment : (nat64, nat64) -> (variant { Ok; Err : text });
+  unlike_post : (nat64) -> (variant { Ok; Err : text });
+  whoami : () -> (principal) query;
+}
